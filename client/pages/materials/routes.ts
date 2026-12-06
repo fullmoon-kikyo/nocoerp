@@ -1,4 +1,11 @@
-import { Boxes, Database, FolderTree } from 'lucide-react';
+import {
+  Boxes,
+  Database,
+  FolderTree,
+  PackagePlus,
+  Ruler,
+  Warehouse,
+} from 'lucide-react';
 import { defineAppRoutes } from '@nocobase/app-client/plugins';
 
 export default defineAppRoutes([
@@ -54,6 +61,100 @@ export default defineAppRoutes([
               title: 'categoryManagement.import',
             },
             componentLoader: () => import('./categories/import-form.js'),
+          },
+        ],
+      },
+      {
+        name: 'warehouses',
+        path: '/materials/warehouses',
+        auth: 'required',
+        authz: {
+          resource: { type: 'page', id: 'materials.warehouses' },
+          action: 'access',
+        },
+        navigation: { title: 'warehouses.title', icon: Warehouse },
+        breadcrumb: { title: 'warehouses.title' },
+        componentLoader: () => import('./warehouses/index.js'),
+        children: [
+          {
+            name: 'warehouseCreate',
+            path: 'create',
+            presentation: { kind: 'dialog', title: 'warehouses.create' },
+            componentLoader: () => import('./warehouses/form.js'),
+          },
+          {
+            name: 'warehouseEdit',
+            path: ':id/edit',
+            presentation: { kind: 'dialog', title: 'warehouses.edit' },
+            componentLoader: () => import('./warehouses/form.js'),
+          },
+          {
+            name: 'warehouseMove',
+            path: ':id/move',
+            presentation: { kind: 'dialog', title: 'warehouses.move' },
+            componentLoader: () => import('./warehouses/move-form.js'),
+          },
+        ],
+      },
+      {
+        name: 'materialUnits',
+        path: '/materials/units',
+        auth: 'required',
+        authz: {
+          resource: { type: 'page', id: 'materials.units' },
+          action: 'access',
+        },
+        navigation: { title: 'units.title', icon: Ruler },
+        breadcrumb: { title: 'units.title' },
+        componentLoader: () => import('./units/index.js'),
+        children: [
+          {
+            name: 'materialUnitCreate',
+            path: 'create',
+            presentation: { kind: 'dialog', title: 'units.create' },
+            componentLoader: () => import('./units/form.js'),
+          },
+          {
+            name: 'materialUnitEdit',
+            path: ':id/edit',
+            presentation: { kind: 'dialog', title: 'units.edit' },
+            componentLoader: () => import('./units/form.js'),
+          },
+        ],
+      },
+      {
+        name: 'materialEntry',
+        path: '/materials/entry',
+        auth: 'required',
+        authz: {
+          resource: { type: 'page', id: 'materials.entry' },
+          action: 'access',
+        },
+        navigation: { title: 'materials.entry', icon: PackagePlus },
+        breadcrumb: { title: 'materials.entry' },
+        componentLoader: () => import('./entry/index.js'),
+        children: [
+          {
+            name: 'materialEntryCreate',
+            path: 'create',
+            presentation: { kind: 'dialog', title: 'materials.create' },
+            componentLoader: () => import('./entry/create-form.js'),
+          },
+          {
+            name: 'materialEntryImport',
+            path: 'import',
+            presentation: {
+              kind: 'dialog',
+              title: 'materials.importMaterials',
+            },
+            componentLoader: () => import('./entry/import-form.js'),
+          },
+          {
+            name: 'materialEntryEdit',
+            path: ':id/edit',
+            breadcrumb: { title: 'materials.details' },
+            presentation: { kind: 'child-page' },
+            componentLoader: () => import('./material-form.js'),
           },
         ],
       },

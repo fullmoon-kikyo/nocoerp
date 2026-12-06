@@ -42,11 +42,11 @@ Start the database and application with the root-level development script:
 ./start.sh
 ```
 
-The script works from any current directory when invoked by its full path. It checks local prerequisites, starts PostgreSQL and waits for it to become healthy, then runs the application's development command using the pnpm version pinned in `package.json`. It keeps the terminal attached to the application logs. Use `./start.sh --help` for usage. The equivalent manual commands are:
+The script works from any current directory when invoked by its full path. It checks local prerequisites, uses an installed pnpm matching `package.json` or its local npm cache, starts PostgreSQL and waits for it to become healthy, then runs the application's development command. Version probes have timeouts and startup does not download packages. If neither source has the pinned version, the script prints the one-time download command. It keeps the terminal attached to the application logs. Use `./start.sh --help` for usage. The equivalent manual commands, once the pinned pnpm version is cached, are:
 
 ```bash
 docker compose -p nocoerp-app -f compose.postgres.yml up -d --wait
-npx --yes pnpm@11.11.0 dev
+npx --offline --yes pnpm@11.11.0 dev
 ```
 
 The explicit pnpm invocation keeps the machine's global version unchanged. Open the exact `Local:` URL printed by the development server. The initial local origin is `http://127.0.0.1:13000`; update `app.publicOrigin` before accessing through a different browser origin. Stop the application with Ctrl+C in its terminal. To stop the database while preserving its data:
@@ -513,6 +513,8 @@ The registration page treats `usePasswordRegistration().isSuccess` as request ac
 
 ## 物料分类
 
+本页面作为标准 UI 模板 **[TM-01：树形主数据工作台](docs/ui/templates/tree-master-workspace.md)** 的基准实现，后续部门、组织、仓库库位等层级主数据页面可直接按该名称或编号复用；模板目录见 [应用 UI 标准](docs/ui/design-system.md)。物料分类与仓库／库位页现已共用页面布局和树组件。
+
 入口为「物料管理 → 物料分类」，路径 `/materials/categories`。树、工具栏和详情卡适配自 NocoITAM「主数据 → 位置」模板；沿用现有分类集合，支持新增、行内或弹窗编辑、拖动排序与移动、搜索、关联物料和子分类页签。手机使用完整路径选择器及可折叠分类树，移动操作有触屏和键盘入口。
 
 导入支持 UTF-8 CSV 模板、逐行校验预览和整批原子提交（500 行 / 512 KiB），按类别编码关联上级，仅新增、不覆盖。导出按当前搜索条件补全有权限的祖先，带 BOM、正确转义和公式前缀保护。历史随真实分类修改在同一事务中记录；既有分类保留原始创建时间和身份。纯文本评论支持回复，作者可编辑和移除正文，回复线程保留。
@@ -520,3 +522,15 @@ The registration page treats `usePasswordRegistration().isSuccess` as request ac
 新增未分配的「物料分类管理员」「物料分类查看员」角色；旧角色及分配不变。页面访问、分类操作和各操作的数据范围分别配置，关联物料仍须独立的物料查看权限。删除受子分类、物料引用和数据库外键保护；并发编辑使用版本校验，树移动串行校验防环，写操作使用 Core 提交回执。
 
 此适配保留当前应用品牌与主题，位置字段及设备等页签换成物料分类领域内容，不覆盖 NocoITAM 的认证、权限和业务数据。设计与验收要求见 [物料分类设计](docs/ui/pages/material-categories.md)，第三方许可见 [来源说明](THIRD_PARTY_NOTICES.md)。
+
+「物料管理 → 物料录入」（`/materials/entry`）复用现有物料主数据，提供 NocoITAM 配件页风格的列表与双列创建弹窗，以及筛选、排序、分页、CSV 导入导出。CSV 模板在导入弹窗下载，类别编码须已存在；整批新增最多 500 条／512KB，导出最多 10,000 条，独立控制导入、导出权限。预置「物料录入管理员／物料录入查看员」角色不自动分配，管理员可在系统设置中分配。页面参考与差异见 [物料录入设计记录](docs/ui/pages/material-entry.md)。
+
+「物料管理 → 计量单位管理」（`/materials/units`）支持单位新增、编辑、查询和启停。单位编码唯一、创建后不可修改；物料表单改为选择已维护的单位，CSV 导入使用单位编码。旧物料单位按原值迁入，不合并同义或大小写不同的单位。停用后保留历史引用，但不能用于新物料或更换单位；已有物料保留原停用单位时仍可编辑其他字段。本轮不包含单位换算。新增单位管理员／查看员角色不自动分配。规则与验收见 [计量单位管理](docs/ui/pages/material-units.md)。
+
+## 仓库／库位管理
+
+入口为「物料管理 → 仓库／库位管理」（`/materials/warehouses`），采用 TM-01 左树右详情布局，支持仓库及多级库位的新增、编辑、搜索、拖动／移动排序、启停、下级列表与真实变更历史。手机使用完整路径选择器和可折叠树，表单正文滚动、底部操作可达。
+
+编码全局唯一，创建后编码和类型不可修改；仓库位于顶级，库位必须有上级，移动防循环。启用前检查上级，停用前先停用已启用下级；有下级时禁止删除，删除后归档并保留历史，编码不可重复使用。并发写入校验版本并接入 Core 提交回执。已准备仓库／库位管理员与查看员角色，均不自动分配；页面、操作及记录范围由 Core 独立校验。
+
+本轮仅维护基础档案，尚未绑定物料存放关系、库存余额和出入库单据；后续库存模块需在删除和跨仓移动前增加真实业务引用检查。详见[页面规则与验收](docs/ui/pages/warehouses.md)。

@@ -16,6 +16,7 @@ import { useAuthentication } from '@nocobase/app-plugin-authentication/client';
 import { useCan } from '@nocobase/app-plugin-authorization/client';
 import { useTranslation } from '@nocobase/i18n/client';
 import { FeedbackForm } from '#components/feedback-form';
+import { RouteDialog } from '#components/route-dialog';
 import { RouteChildPage } from '#components/route-child-page';
 import { PageContainer } from '#components/page-container';
 import { PageHeader } from '#components/page-header';
@@ -42,10 +43,16 @@ import {
   type MaterialCategory,
   type MaterialInput,
 } from '../../../shared/material-master-data.js';
+import { MaterialUnitSelect } from './unit-select.js';
+import type { UnitOption } from '../../../shared/material-units.js';
 import { MaterialError } from './shared.js';
 import type { MaterialPageContext } from './model.js';
 
-function MaterialFormBody(): ReactElement {
+export function MaterialFormBody({
+  dialog = false,
+}: {
+  dialog?: boolean;
+}): ReactElement {
   const { id } = useParams();
   const creating = !id;
   const { t } = useTranslation();
@@ -76,6 +83,9 @@ function MaterialFormBody(): ReactElement {
     resource: { type: 'composite', id: 'masterData.materials' },
     action: creating ? 'create' : 'edit',
   }).can;
+  const units = useListData<{ data: UnitOption[] }>(
+    `materialMaster/units?operation=${canWrite ? (creating ? 'create' : 'edit') : 'view'}`,
+  );
   const submission = useSubmission({
     scope: `${session?.user.id}:materials:${id ?? `create:${selected}`}`,
   });
@@ -152,13 +162,21 @@ function MaterialFormBody(): ReactElement {
     }
   };
   const field = (
-    key: Exclude<keyof MaterialInput, 'enabled' | 'categoryId' | 'remarks'>,
+    key: Exclude<
+      keyof MaterialInput,
+      'enabled' | 'categoryId' | 'remarks' | 'unit'
+    >,
     required = false,
   ) => (
-    <div className='grid min-w-0 gap-2' key={key}>
+    <div
+      className={
+        dialog ? 'grid min-w-0 content-start gap-1.5' : 'grid min-w-0 gap-2'
+      }
+      key={key}
+    >
       <Label htmlFor={`material-${key}`}>
         {t(`materials.${key}`)}
-        {required ? ' *' : ''}
+        {required ? <span className='text-destructive'> *</span> : null}
       </Label>
       <Input
         id={`material-${key}`}
@@ -177,27 +195,63 @@ function MaterialFormBody(): ReactElement {
       )}
     </div>
   );
-  return (
-    <PageContainer className='max-w-4xl'>
-      <PageHeader
-        title={t(creating ? 'materials.newMaterial' : 'materials.details')}
-        description={t('materials.description')}
-      />
+  const actions = (
+    <>
+      <Button
+        type='button'
+        variant='outline'
+        disabled={submission.submitting}
+        onClick={() => {
+          void Promise.resolve(leave.guard()).then((allowed) => {
+            if (allowed) close();
+          });
+        }}
+      >
+        {t('materials.cancel')}
+      </Button>
+      {canWrite && (
+        <PendingButton
+          type='submit'
+          form='material-entry-form'
+          pendingIconOnly={dialog}
+          busy={submission.submitting}
+          disabled={
+            submission.submitting ||
+            !categories.data?.data.length ||
+            (!creating && !dirty) ||
+            (dialog &&
+              (!value.code.trim() ||
+                !value.name.trim() ||
+                !value.unit.trim() ||
+                !value.categoryId))
+          }
+        >
+          {t(dialog ? 'materials.createAction' : 'materials.save')}
+        </PendingButton>
+      )}
+    </>
+  );
+  const content = (
+    <>
       <MaterialError
-        error={record.error ?? categories.error}
+        error={record.error ?? categories.error ?? units.error}
         retry={() => {
           record.reload();
           categories.reload();
+          units.reload();
         }}
       />
       {(!creating && !record.data && record.loading) ||
-      (!categories.data && categories.loading) ? (
+      (!categories.data && categories.loading) ||
+      (!units.data && units.loading) ? (
         <SettingsLoading />
       ) : (
         !record.error &&
         !categories.error &&
+        !units.error &&
         (creating || record.data) && (
           <FeedbackForm
+            id='material-entry-form'
             ref={formRef}
             noValidate
             values={() => value}
@@ -219,7 +273,11 @@ function MaterialFormBody(): ReactElement {
                 }
               />
             }
-            className='grid min-w-0 gap-6'
+            className={
+              dialog
+                ? 'grid min-w-0 gap-4 [&_input]:h-8 [&_[data-slot=select-trigger]]:h-8 [&_label]:text-sm [&_textarea]:min-h-14'
+                : 'grid min-w-0 gap-6'
+            }
             onSubmit={(event) => {
               event.preventDefault();
               void save();
@@ -238,9 +296,16 @@ function MaterialFormBody(): ReactElement {
             <div className='grid min-w-0 gap-4 sm:grid-cols-2'>
               {field('code', true)}
               {field('name', true)}
-              <div className='grid min-w-0 gap-2'>
+              <div
+                className={
+                  dialog
+                    ? 'grid min-w-0 content-start gap-1.5'
+                    : 'grid min-w-0 gap-2'
+                }
+              >
                 <Label htmlFor='material-categoryId'>
-                  {t('materials.categoryId')} *
+                  {t('materials.categoryId')}{' '}
+                  <span className='text-destructive'>*</span>
                 </Label>
                 <Select
                   value={value.categoryId}
@@ -255,6 +320,7 @@ function MaterialFormBody(): ReactElement {
                 >
                   <SelectTrigger
                     id='material-categoryId'
+                    aria-required='true'
                     className='w-full'
                     aria-invalid={Boolean(errors.categoryId)}
                   >
@@ -274,7 +340,33 @@ function MaterialFormBody(): ReactElement {
                   </p>
                 )}
               </div>
-              {field('unit', true)}
+              <div
+                className={
+                  dialog
+                    ? 'grid min-w-0 content-start gap-1.5'
+                    : 'grid min-w-0 gap-2'
+                }
+              >
+                <Label htmlFor='material-unit'>
+                  {t('materials.unit')}{' '}
+                  <span className='text-destructive'>*</span>
+                </Label>
+                <MaterialUnitSelect
+                  value={value.unit}
+                  options={units.data?.data ?? []}
+                  disabled={readonly}
+                  invalid={Boolean(errors.unit)}
+                  onChange={(next) => update('unit', next)}
+                />
+                {errors.unit && (
+                  <p
+                    id='material-unit-error'
+                    className='text-sm text-destructive'
+                  >
+                    {errors.unit}
+                  </p>
+                )}
+              </div>
               {field('specification')}
               {field('drawingNumber')}
               {field('materialGrade')}
@@ -292,9 +384,11 @@ function MaterialFormBody(): ReactElement {
                 </Label>
               </div>
             </div>
-            <p className='text-xs text-muted-foreground'>
-              {t('materials.manualCode')} {t('materials.unitHint')}
-            </p>
+            {!dialog && (
+              <p className='text-xs text-muted-foreground'>
+                {t('materials.manualCode')} {t('materials.unitHint')}
+              </p>
+            )}
             <div className='grid gap-2'>
               <Label htmlFor='material-remarks'>{t('materials.remarks')}</Label>
               <Textarea
@@ -304,37 +398,32 @@ function MaterialFormBody(): ReactElement {
                 onChange={(event) => update('remarks', event.target.value)}
               />
             </div>
-            <div className='flex justify-end gap-2 border-t pt-4'>
-              <Button
-                type='button'
-                variant='outline'
-                disabled={submission.submitting}
-                onClick={() => {
-                  void Promise.resolve(leave.guard()).then((allowed) => {
-                    if (allowed) close();
-                  });
-                }}
-              >
-                {t('materials.cancel')}
-              </Button>
-              {canWrite && (
-                <PendingButton
-                  type='submit'
-                  busy={submission.submitting}
-                  disabled={
-                    submission.submitting ||
-                    !categories.data?.data.length ||
-                    (!creating && !dirty)
-                  }
-                >
-                  {t('materials.save')}
-                </PendingButton>
-              )}
-            </div>
+            {!dialog && (
+              <div className='flex justify-end gap-2 border-t pt-4'>
+                {actions}
+              </div>
+            )}
           </FeedbackForm>
         )
       )}
       {leave.dialog}
+    </>
+  );
+  return dialog ? (
+    <RouteDialog
+      title={t('materials.create')}
+      footer={actions}
+      className='[&_[data-slot=route-overlay-body]]:pt-4 sm:[&_[data-slot=dialog-footer]>button]:min-h-8! sm:[&_[data-slot=dialog-footer]>button]:px-2.5! sm:[&_[data-slot=dialog-footer]>button]:py-1!'
+    >
+      {content}
+    </RouteDialog>
+  ) : (
+    <PageContainer className='max-w-4xl'>
+      <PageHeader
+        title={t(creating ? 'materials.newMaterial' : 'materials.details')}
+        description={t('materials.description')}
+      />
+      {content}
     </PageContainer>
   );
 }

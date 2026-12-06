@@ -21,6 +21,8 @@ import { databaseManagerToken } from '@nocobase/db';
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
+import { unitOptionSchema } from '../../shared/material-units.js';
+import { unitCollection } from '../material-master-data/units-resources.js';
 import {
   categoryInputSchema,
   categorySchema,
@@ -41,6 +43,9 @@ type Env = AuthEnv & AuthorizationEnv;
 const headerSchema = z.object({ 'idempotency-key': z.string().min(1) });
 const idSchema = z.object({ id: z.string().uuid() });
 const querySchema = z.object({
+  sort: z.enum(['code', 'name', 'updatedAt']).optional(),
+  order: z.enum(['asc', 'desc']).optional(),
+  enabled: z.enum(['true', 'false']).optional(),
   q: z.string().trim().max(200).default(''),
   categoryId: z.string().uuid().optional(),
   page: z.coerce.number().int().min(1).default(1),
@@ -128,6 +133,30 @@ export default defineApiRoutes((app: Application) => {
     return result.data;
   }
 
+  router.get(
+    '/units',
+    describe('listMaterialUnitOptions', unitOptionSchema, true),
+    apiValidator(
+      'query',
+      z.object({
+        operation: z
+          .enum(['view', 'create', 'edit', 'import', 'export'])
+          .default('view'),
+      }),
+    ),
+    async (c) => {
+      const repository = await service.repository(
+        unitCollection,
+        c.get('authz'),
+        c.req.valid('query').operation,
+      );
+      return c.json({
+        data: await repository.findMany({
+          sort: (s) => [s.field('code').asc(), s.field('id').asc()],
+        }),
+      });
+    },
+  );
   router.get(
     '/categories',
     describe('listMaterialCategories', categorySchema, true),

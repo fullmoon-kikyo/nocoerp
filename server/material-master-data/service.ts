@@ -10,6 +10,8 @@ import type {
   MaterialInput,
 } from '../../shared/material-master-data.js';
 import { categoryCollection, materialCollection } from './resources.js';
+import { unitCollection } from './units-resources.js';
+import { lockUnitCatalog } from './units-storage.js';
 import { categoryEvent, lockCategoryTree } from './category-storage.js';
 
 export const materialError = (
@@ -39,9 +41,7 @@ export class MaterialMasterDataService {
     transaction = this.connection,
   ) {
     const resource =
-      collection === categoryCollection &&
-      action !== 'materialCreate' &&
-      action !== 'materialEdit'
+      collection === categoryCollection && !action.startsWith('material')
         ? 'masterData.categories'
         : 'masterData.materials';
     const operation =
@@ -49,7 +49,11 @@ export class MaterialMasterDataService {
         ? 'create'
         : action === 'materialEdit'
           ? 'edit'
-          : action;
+          : action === 'materialImport'
+            ? 'import'
+            : action === 'materialExport'
+              ? 'export'
+              : action;
     const decision = await context.authorize({
       resource: { type: 'composite', id: resource },
       action: operation,
@@ -81,12 +85,21 @@ export class MaterialMasterDataService {
 
   async list(
     context: AuthorizationContext,
-    query: { q: string; categoryId?: string; page: number; pageSize: number },
+    query: {
+      q: string;
+      categoryId?: string;
+      enabled?: 'true' | 'false';
+      sort?: 'code' | 'name' | 'updatedAt';
+      order?: 'asc' | 'desc';
+      page: number;
+      pageSize: number;
+    },
+    action = 'view',
   ) {
     const repository = await this.repository(
       materialCollection,
       context,
-      'view',
+      action,
     );
     let ids: string[] | undefined;
     if (query.categoryId) {
@@ -121,13 +134,25 @@ export class MaterialMasterDataService {
               ),
             ]
           : []),
+        ...(query.enabled
+          ? [
+              query.enabled === 'true'
+                ? f.boolean('enabled').isTrue()
+                : f.boolean('enabled').isFalse(),
+            ]
+          : []),
         ...(ids ? [f.or(ids.map((id) => f.string('categoryId').eq(id)))] : []),
       ]),
     );
     const [data, total] = await Promise.all([
       repository.findMany({
         filter,
-        sort: (s) => [s.field('code').asc(), s.field('id').asc()],
+        sort: (s) => [
+          query.order === 'desc'
+            ? s.field(query.sort ?? 'code').desc()
+            : s.field(query.sort ?? 'code').asc(),
+          s.field('id').asc(),
+        ],
         limit: query.pageSize,
         offset: (query.page - 1) * query.pageSize,
       }),
@@ -245,21 +270,40 @@ export class MaterialMasterDataService {
     id: string,
     transaction: DatabaseConnection,
     expectedVersion?: number,
+    createAction: 'create' | 'import' = 'create',
   ) {
-    const action = expectedVersion === undefined ? 'create' : 'edit';
+    const action = expectedVersion === undefined ? createAction : 'edit';
     const repository = await this.repository(
       materialCollection,
       context,
       action,
       transaction,
     );
+    await lockUnitCatalog(transaction);
+    const before =
+      action === 'edit'
+        ? await this.one(context, id, 'edit', transaction)
+        : undefined;
+    const units = await this.repository(
+      unitCollection,
+      context,
+      action,
+      transaction,
+    );
+    const unit = await units.findOne({ filter: { code: input.unit } });
+    if (!unit) throw materialError('UNIT_UNAVAILABLE', 'NOT_FOUND', 'unit');
+    if (!unit.enabled && before?.unit !== input.unit)
+      throw materialError('UNIT_DISABLED', 'INVALID_ARGUMENT', 'unit');
     await this.categoryTarget(
       context,
       input.categoryId,
-      action === 'create' ? 'materialCreate' : 'materialEdit',
+      action === 'import'
+        ? 'materialImport'
+        : action === 'create'
+          ? 'materialCreate'
+          : 'materialEdit',
       transaction,
     );
-    if (action === 'edit') await this.one(context, id, 'edit', transaction);
     await this.uniqueCode(
       materialCollection,
       input.code,

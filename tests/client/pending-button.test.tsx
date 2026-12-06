@@ -104,3 +104,20 @@ it('shares the submission lock across click and form submission, retains input o
   expect(operation).toHaveBeenCalledTimes(2);
   await act(async () => reject(new Error('Rejected again')));
 });
+
+it('offers icon-only pending feedback without reserving a visible label, while retaining the accessible busy name', () => {
+  render(
+    <PendingButton busy pendingIconOnly pendingLabel='Creating material'>
+      Create
+    </PendingButton>,
+  );
+  act(() => vi.advanceTimersByTime(300));
+  expect(
+    screen.getByRole('button', { name: 'Creating material' }),
+  ).toBeDisabled();
+  expect(screen.getByRole('status')).toHaveTextContent('Creating material');
+  const reservedLabel = screen
+    .getAllByText('Creating material')
+    .find((node) => node.closest('button'));
+  expect(reservedLabel).toHaveClass('sr-only');
+});

@@ -5,6 +5,13 @@ import type { PagePermissionTitles } from './page-permissions.js';
  * Do not add navigation/breadcrumbs or change authorization ids just to name a permission.
  */
 export const pagePermissionTitles: PagePermissionTitles = {
+  warehouseCreate: 'warehouses.create',
+  warehouseEdit: 'warehouses.edit',
+  warehouseMove: 'warehouses.move',
+  materialUnitCreate: 'units.create',
+  materialUnitEdit: 'units.edit',
+  materialEntryCreate: 'materials.create',
+  materialEntryImport: 'materials.importMaterials',
   categoryManagementCreate: 'categoryManagement.create',
   categoryManagementEdit: 'categoryManagement.edit',
   categoryManagementMove: 'categoryManagement.move',

@@ -1,3 +1,5 @@
+import { warehouseEnUS } from '../../shared/warehouse-locales.js';
+import { unitEnUS } from '../../shared/unit-locales.js';
 import { categoryEnUS } from '../../shared/category-locales.js';
 import fileUi from '../extensions/nocobase-file-component-ui/locales/en-US.js';
 import type { LocaleResource } from '@nocobase/i18n';
@@ -13,6 +15,12 @@ const enUS = {
   ...fileUi,
   sharingRules,
   categoryManagement: categoryEnUS,
+  units: unitEnUS,
+  treeMaster: {
+    expandNode: 'Expand {{name}}',
+    collapseNode: 'Collapse {{name}}',
+  },
+  warehouses: warehouseEnUS,
   materials: materialEnUS,
   // The application's copy goes here, one group per feature. A shared group such as `navigation` is extended by
   // spreading the system one first, `navigation: { ...systemEnUS.navigation, orders: 'Orders' }`, since a group

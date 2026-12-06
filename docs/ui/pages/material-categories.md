@@ -1,5 +1,7 @@
 # 物料分类：NocoITAM 位置模板适配
 
+本页面登记为应用标准 **[TM-01：树形主数据工作台](../templates/tree-master-workspace.md)** 的基准实现。后续同类页面采用模板规范，本文件保留物料分类的业务细节与验收证据。
+
 Status: Implemented and verified
 
 ## 需求与参考

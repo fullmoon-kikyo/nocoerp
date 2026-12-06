@@ -177,9 +177,8 @@ test('material navigation, category hierarchy, material create/edit and ordinary
   await name.pressSequentially('Die steel');
   await name.press('Home');
   await name.pressSequentially('H13 ');
-  await page
-    .getByRole('textbox', { name: 'Unit of measure *', exact: true })
-    .fill('kg');
+  await page.getByRole('combobox', { name: /Unit of measure/ }).click();
+  await page.getByRole('option', { name: 'kg · 千克', exact: true }).click();
   await page
     .getByRole('textbox', { name: 'Specification', exact: true })
     .fill('300 × 200 × 100');
@@ -329,9 +328,8 @@ test.describe('mobile materials', () => {
     });
     await cdp.send('Input.insertText', { text: '模具钢' });
     await expect(name).toHaveValue('模具钢');
-    await page
-      .getByRole('textbox', { name: 'Unit of measure *', exact: true })
-      .fill('kg');
+    await page.getByRole('combobox', { name: /Unit of measure/ }).click();
+    await page.getByRole('option', { name: 'kg · 千克', exact: true }).click();
     await page.screenshot({
       path: testInfo.outputPath('material-phone-form-375.png'),
       fullPage: true,

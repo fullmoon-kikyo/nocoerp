@@ -1,6 +1,8 @@
 import { defineCompositeResource } from '@nocobase/authorization/core';
 import { defineDatabasePermission } from '@nocobase/app-plugin-authorization/server';
 
+import { materialUnitLookup } from './units-resources.js';
+
 export const categoryCollection = 'md_material_categories';
 export const materialCollection = 'md_materials';
 const title = (key: string) => ({ key: `materials.${key}`, ns: 'nocoerp-app' });
@@ -147,13 +149,31 @@ export const materialResource = defineCompositeResource(
     r
       .title(title('title'))
       .action('view', (a) =>
-        a.title(title('viewMaterials')).grant('materials', materials),
+        a
+          .title(title('viewMaterials'))
+          .grant('materials', materials)
+          .grant('units', materialUnitLookup),
       )
       .action('create', (a) =>
         a
           .title(title('newMaterial'))
           .grant('materials', materials.create([...editable, ...auditCreate]))
-          .grant('categories', categories),
+          .grant('categories', categories)
+          .grant('units', materialUnitLookup),
+      )
+      .action('export', (a) =>
+        a
+          .title(title('exportMaterials'))
+          .grant('materials', materials)
+          .grant('categories', categories)
+          .grant('units', materialUnitLookup),
+      )
+      .action('import', (a) =>
+        a
+          .title(title('importMaterials'))
+          .grant('materials', materials.create([...editable, ...auditCreate]))
+          .grant('categories', categories)
+          .grant('units', materialUnitLookup),
       )
       .action('edit', (a) =>
         a
@@ -162,6 +182,7 @@ export const materialResource = defineCompositeResource(
             'materials',
             materials.update([...editable, 'updatedAt', 'updatedById']),
           )
-          .grant('categories', categories),
+          .grant('categories', categories)
+          .grant('units', materialUnitLookup),
       ),
 );

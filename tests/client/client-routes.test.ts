@@ -197,6 +197,21 @@ describe('app client routes', () => {
         'categoryManagementImport',
       ].map((name) => ({ name, authorizedAs: 'materials.categories' })),
       ...[
+        'warehouses',
+        'warehouseCreate',
+        'warehouseEdit',
+        'warehouseMove',
+      ].map((name) => ({ name, authorizedAs: 'materials.warehouses' })),
+      ...['materialUnits', 'materialUnitCreate', 'materialUnitEdit'].map(
+        (name) => ({ name, authorizedAs: 'materials.units' }),
+      ),
+      ...[
+        'materialEntry',
+        'materialEntryCreate',
+        'materialEntryImport',
+        'materialEntryEdit',
+      ].map((name) => ({ name, authorizedAs: 'materials.entry' })),
+      ...[
         'materialMasterData',
         'materialCreate',
         'materialEdit',

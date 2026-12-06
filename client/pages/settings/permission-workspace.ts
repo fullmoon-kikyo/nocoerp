@@ -37,13 +37,32 @@ export const permissionWorkspaceSelection: PermissionWorkspaceSelection = {
   business: [
     {
       type: 'composite',
+      id: 'masterData.warehouses',
+      actions: ['view', 'create', 'edit', 'move', 'delete'],
+    },
+    {
+      type: 'composite',
+      id: 'masterData.units',
+      actions: ['view', 'create', 'edit'],
+    },
+    {
+      type: 'composite',
       id: 'masterData.categories',
-      actions: ['view', 'create', 'edit', 'move', 'delete', 'import', 'export', 'comment'],
+      actions: [
+        'view',
+        'create',
+        'edit',
+        'move',
+        'delete',
+        'import',
+        'export',
+        'comment',
+      ],
     },
     {
       type: 'composite',
       id: 'masterData.materials',
-      actions: ['view', 'create', 'edit'],
+      actions: ['view', 'create', 'edit', 'import', 'export'],
     },
   ],
   settings: [

@@ -1,4 +1,26 @@
 export const materialEnUS = {
+  entry: 'Material entry',
+  create: 'Create material',
+  createAction: 'Create',
+  filter: 'Filter',
+  exportMaterials: 'Export materials',
+  importMaterials: 'Import materials',
+  updatedAt: 'Updated at',
+  status: 'Status',
+  allStatuses: 'All statuses',
+  downloadTemplate: 'Download CSV template',
+  csvFile: 'CSV file',
+  importHint:
+    'Import up to 500 new materials. Category and enabled unit codes must already exist. Duplicate or invalid rows reject the entire file.',
+  imported: 'Imported {{count}} materials.',
+  csvInvalid:
+    'Invalid CSV. Use the template, fill required fields and valid category codes, and use true/false for enabled. Maximum 500 records / 512 KB.',
+  exportLimit: 'Export supports up to 10,000 materials. Narrow your filters.',
+  entryManager: 'Material entry manager',
+  entryViewer: 'Material entry viewer',
+  range: '{{start}}–{{end}} of {{total}}',
+  exporting: 'Exporting…',
+
   editCategory: 'Edit category',
   moveCategory: 'Move category',
   deleteCategory: 'Delete category',
@@ -61,7 +83,7 @@ export const materialEnUS = {
   manualCode:
     'Enter the business code manually. Codes must be unique and contain no spaces.',
   unitHint:
-    'For example: piece, kg or mm. Unit conversion and inventory are outside this screen.',
+    'Choose a maintained unit code. Disabled units cannot be assigned to new materials.',
   failed: 'Unable to complete the request. Please try again.',
   retry: 'Retry',
   clear: 'Clear',
@@ -72,6 +94,28 @@ export const materialEnUS = {
 };
 
 export const materialZhCN: Record<keyof typeof materialEnUS, string> = {
+  entry: '物料录入',
+  create: '创建物料',
+  createAction: '创建',
+  filter: '筛选',
+  exportMaterials: '导出物料',
+  importMaterials: '导入物料',
+  updatedAt: '更新时间',
+  status: '状态',
+  allStatuses: '全部状态',
+  downloadTemplate: '下载 CSV 模板',
+  csvFile: 'CSV 文件',
+  importHint:
+    '每次最多新增 500 条物料，类别编码及启用的单位编码须已存在。重复或错误记录会使整批导入取消。',
+  imported: '已导入 {{count}} 条物料。',
+  csvInvalid:
+    'CSV 格式错误。请按模板填写必填项与已有类别编码，启用列使用 true/false；最多 500 条、512 KB。',
+  exportLimit: '单次最多导出 10,000 条物料，请缩小筛选范围。',
+  entryManager: '物料录入管理员',
+  entryViewer: '物料录入查看员',
+  range: '第 {{start}}–{{end}} 条，共 {{total}} 条',
+  exporting: '导出中…',
+
   editCategory: '编辑分类',
   moveCategory: '移动分类',
   deleteCategory: '删除分类',
@@ -130,7 +174,7 @@ export const materialZhCN: Record<keyof typeof materialEnUS, string> = {
   actionsFor: '{{name}}的操作',
   readonly: '你仅有此物料的查看权限。',
   manualCode: '手工填写业务编码；编码须唯一，且不能包含空格。',
-  unitHint: '例如：件、kg、mm。此页面暂不处理单位换算和库存。',
+  unitHint: '请选择已维护的计量单位；新物料不能使用停用单位。',
   failed: '请求未完成，请重试。',
   retry: '重试',
   clear: '清除',

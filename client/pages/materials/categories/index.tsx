@@ -32,7 +32,11 @@ import {
 import { useAuthentication } from '@nocobase/app-plugin-authentication/client';
 import { useCan } from '@nocobase/app-plugin-authorization/client';
 import { useTranslation } from '@nocobase/i18n/client';
-import { PageContainer } from '#components/page-container';
+import {
+  TreeMasterPage,
+  TreeMasterColumns,
+  TreeMasterDetailColumns,
+} from '#components/tree-master-workspace/index';
 import { PageHeader } from '#components/page-header';
 import { Button } from '#components/ui/button';
 import { Badge } from '#components/ui/badge';
@@ -416,7 +420,7 @@ export default function MaterialCategoriesPage(): ReactElement {
   );
   return (
     <>
-      <PageContainer className='flex min-h-[calc(100dvh-3.5rem)] flex-col gap-5 space-y-0 bg-background p-4 sm:p-5 md:h-[calc(100dvh-3.5rem)] md:min-h-0 md:p-5'>
+      <TreeMasterPage>
         <PageHeader
           title={
             <span className='flex items-center gap-2'>
@@ -583,7 +587,7 @@ export default function MaterialCategoriesPage(): ReactElement {
         />
         {!removing && <CategoryError error={error} retry={reload} />}
         <ListFeedback state={listState} identity='category-tree'>
-          <div className='relative grid min-h-80 min-w-0 flex-1 gap-4 md:min-h-0 md:grid-cols-[minmax(13rem,17rem)_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]'>
+          <TreeMasterColumns>
             <RefreshIndicator
               pending={active && categories.loading && Boolean(categories.data)}
               identity='category-tree'
@@ -686,7 +690,7 @@ export default function MaterialCategoriesPage(): ReactElement {
                       {detailsMenu}
                     </div>
                   </header>
-                  <div className='grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'>
+                  <TreeMasterDetailColumns>
                     <div className='grid min-w-0 gap-5 rounded-xl border p-4'>
                       <div className='grid gap-3'>
                         <h3 className='flex items-center gap-2 border-b pb-2 text-sm font-semibold'>
@@ -847,7 +851,7 @@ export default function MaterialCategoriesPage(): ReactElement {
                         </TabsContent>
                       </Tabs>
                     </div>
-                  </div>
+                  </TreeMasterDetailColumns>
                 </div>
               </section>
             ) : (
@@ -866,7 +870,7 @@ export default function MaterialCategoriesPage(): ReactElement {
                 )}
               </section>
             )}
-          </div>
+          </TreeMasterColumns>
         </ListFeedback>
         <ConfirmAction
           open={Boolean(removing)}
@@ -885,7 +889,7 @@ export default function MaterialCategoriesPage(): ReactElement {
             void remove();
           }}
         />
-      </PageContainer>
+      </TreeMasterPage>
       <Outlet context={context} />
     </>
   );

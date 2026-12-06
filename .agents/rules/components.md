@@ -25,6 +25,8 @@ Build your own components by composing these primitives, and put them in `client
 
 ## Styling and visual consistency
 
+For application UI templates, follow [ui-templates.md](ui-templates.md). TM-01 (树形主数据工作台) uses the confirmed Material categories page as its reference for matching hierarchical master-data pages.
+
 Style with the semantic Tailwind tokens — `bg-background`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary` — so pages follow the light and dark themes. Do not hard-code colors like `bg-white` or `text-gray-900`; they break the moment someone switches theme.
 
 **Visual consistency is a whole-application property.** Match the surrounding code's spacing, typography, and component choices. If a change genuinely calls for a different look, change the application's design tokens in `client/theme/themes/*.css` so every page moves together. Never restyle only the part you are working on — a page that looks different from the rest is a defect, not a customization.

@@ -20,6 +20,8 @@ export interface PendingButtonProps extends Omit<
   readonly identity?: unknown;
   readonly pendingLabel?: string;
   readonly longWaitLabel?: string;
+  /** Keep compact reference/toolbar geometry; the busy label remains announced and available in the long-wait hint. */
+  readonly pendingIconOnly?: boolean;
   readonly children: ReactNode;
   readonly className?: string;
 }
@@ -30,6 +32,7 @@ export function PendingButton({
   identity,
   pendingLabel,
   longWaitLabel,
+  pendingIconOnly = false,
   children,
   ref,
   disabled,
@@ -71,13 +74,16 @@ export function PendingButton({
           </span>
           <span
             className={cn(
-              'col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5',
+              'col-start-1 row-start-1 inline-flex items-center justify-center',
+              !pendingIconOnly && 'gap-1.5',
               !feedback.visible && 'invisible',
             )}
             aria-hidden='true'
           >
             <BrandLoadingMark className='size-4 text-current' />
-            {label}
+            <span className={pendingIconOnly ? 'sr-only' : undefined}>
+              {label}
+            </span>
           </span>
         </span>
       </Button>
